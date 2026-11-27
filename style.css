@@ -127,7 +127,13 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 .board-section { margin-top: 2rem; scroll-margin-top: 1rem; }
 
 .board-wrap { overflow-x: auto; }
-.board { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.board { border-collapse: collapse; width: 100%; min-width: 62rem; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.board .col-rank { width: 2.75rem; }
+.board .col-project { width: 17rem; }
+.board .col-metric { width: 6.5rem; }
+.board .col-runs { width: 5.5rem; }
+.board .col-version { width: 6rem; }
+.board .col-date { width: 7.5rem; }
 .board th {
   font-family: var(--serif);
   font-size: .9rem;
@@ -143,13 +149,13 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 .board .num { text-align: right; white-space: nowrap; }
 .board td.num { font-family: var(--mono); font-size: .88rem; }
 .board .mono { font-family: var(--mono); font-size: .82rem; white-space: nowrap; color: var(--muted); }
-.board .rank { color: var(--muted); width: 2.5rem; }
+.board .rank { color: var(--muted); }
 .board tbody tr:first-child .rank { color: var(--accent); font-weight: 700; }
 .board td.score { font-weight: 700; font-size: .95rem; }
 .board td.muted, .board th.muted { color: var(--muted); }
-.board .project { white-space: nowrap; }
+.board .project { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .board .author { margin-left: .5rem; color: var(--muted); font-size: .85rem; }
-.board .notes { color: var(--muted); font-size: .88rem; min-width: 12rem; }
+.board .notes { color: var(--muted); font-size: .88rem; }
 
 .nothing, .error { padding: 1rem 0; border-top: 1px solid var(--rule); color: var(--muted); }
 .error { color: var(--accent); font-family: var(--mono); font-size: .9rem; }

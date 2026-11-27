@@ -85,6 +85,7 @@ function renderBoard(data, view) {
   const title = `${deckName(deck)} Deck, ${stakeName(stake)} Stake`;
   const body = board.length
     ? h('table', { class: 'board' },
+        h('colgroup', {}, ['rank', 'project', 'metric', 'metric', 'runs', 'version', 'date', 'notes'].map((c) => h('col', { class: `col-${c}` }))),
         h('thead', {}, h('tr', {},
           h('th', { scope: 'col', class: 'num' }, '#'),
           h('th', { scope: 'col' }, 'Project'),
@@ -98,7 +99,7 @@ function renderBoard(data, view) {
         h('tbody', {}, board.map(({ rank, project, result, score }) =>
           h('tr', {},
             h('td', { class: 'num rank' }, String(rank)),
-            h('td', { class: 'project' },
+            h('td', { class: 'project', title: project.author ? `${project.name} (${project.author})` : project.name },
               safeHref(project.url) ? h('a', { href: safeHref(project.url), rel: 'noopener' }, project.name) : project.name,
               project.author ? h('span', { class: 'author' }, project.author) : null),
             h('td', { class: 'num score' }, formatScore(metric, score)),
