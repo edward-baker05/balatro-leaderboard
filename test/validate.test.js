@@ -62,3 +62,9 @@ test('rejects non-string author and notes', () => {
   assert.ok(errors.some((e) => e.includes('author')));
   assert.ok(errors.some((e) => e.includes('notes')));
 });
+
+test('allows several results for one board on different dates', () => {
+  const d = base();
+  d.results.push({ ...d.results[0], date: '2026-11-02' });
+  assert.deepEqual(validate(d), []);
+});

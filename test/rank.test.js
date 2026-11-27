@@ -115,3 +115,45 @@ test('projectCells gives score and rank for each cell the project has', () => {
   assert.equal(cells.has('plasma/red'), false);
   assert.equal(cells.size, 2);
 });
+
+import { projectHistory } from '../lib/rank.js';
+
+test('rankBoard uses only the latest result per project on a board', () => {
+  const data = {
+    projects: [proj('a'), proj('b')],
+    results: [
+      res('a', { win_rate: 0.9, date: '2026-01-01' }),
+      res('a', { win_rate: 0.1, date: '2026-03-01' }),
+      res('b', { win_rate: 0.5, date: '2026-02-01' }),
+    ],
+  };
+  const board = rankBoard(data, 'win_rate', 'red', 'white');
+  assert.deepEqual(board.map((r) => [r.project.id, r.score]), [['b', 0.5], ['a', 0.1]]);
+  assert.deepEqual(cellSummary(data, 'win_rate', 'red', 'white'), { count: 2, top: 0.5 });
+});
+
+test('latest result counts even when it lacks the metric', () => {
+  const data = {
+    projects: [proj('a')],
+    results: [res('a', { win_rate: 0.9, date: '2026-01-01' }), res('a', { mean_ante: 3, date: '2026-03-01' })],
+  };
+  assert.equal(rankBoard(data, 'win_rate', 'red', 'white').length, 0);
+});
+
+test('projectHistory lists a project results newest first and flags superseded ones', () => {
+  const data = {
+    projects: [proj('a'), proj('b')],
+    results: [
+      res('a', { win_rate: 0.2, date: '2026-01-01' }),
+      res('a', { win_rate: 0.3, date: '2026-03-01' }),
+      res('a', { win_rate: 0.4, date: '2026-02-01', deck: 'blue' }),
+      res('b', { win_rate: 0.5, date: '2026-02-01' }),
+    ],
+  };
+  const hist = projectHistory(data, 'a');
+  assert.deepEqual(hist.map((x) => [x.result.date, x.result.deck, x.current]), [
+    ['2026-03-01', 'red', true],
+    ['2026-02-01', 'blue', true],
+    ['2026-01-01', 'red', false],
+  ]);
+});

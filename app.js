@@ -1,5 +1,5 @@
 import { DECKS, STAKES, METRICS } from './lib/catalog.js';
-import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale } from './lib/rank.js';
+import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale, projectHistory } from './lib/rank.js';
 import { parseHash, toHash, safeHref } from './lib/route.js';
 import { validate } from './lib/validate.js';
 
@@ -105,7 +105,42 @@ function renderProject(data, metric, project) {
       };
     }),
     cells.size ? null : h('p', { class: 'nothing' }, `No ${metricName(metric).toLowerCase()} results for this project.`),
+    renderHistory(data, project),
   ];
+}
+
+function renderHistory(data, project) {
+  const rows = projectHistory(data, project.id);
+  if (!rows.length) return null;
+  const fmt = (m, v) => (typeof v === 'number' ? formatScore(m, v) : '–');
+  return h('section', { class: 'history' },
+    h('h3', {}, 'All submitted results'),
+    h('div', { class: 'board-wrap' }, h('table', { class: 'board history-table' },
+      h('colgroup', {}, ['date', 'deck', 'stake', 'metric', 'metric', 'runs', 'version', 'notes'].map((c) => h('col', { class: `col-${c}` }))),
+      h('thead', {}, h('tr', {},
+        h('th', { scope: 'col' }, 'Date'),
+        h('th', { scope: 'col' }, 'Deck'),
+        h('th', { scope: 'col' }, 'Stake'),
+        h('th', { scope: 'col', class: 'num' }, 'Win rate'),
+        h('th', { scope: 'col', class: 'num' }, 'Mean ante'),
+        h('th', { scope: 'col', class: 'num' }, 'Runs'),
+        h('th', { scope: 'col' }, 'Version'),
+        h('th', { scope: 'col' }, 'Notes'),
+      )),
+      h('tbody', {}, rows.map(({ result: r, current }) =>
+        h('tr', { class: current ? null : 'superseded' },
+          h('td', { class: 'mono' }, r.date),
+          h('td', {}, deckName(r.deck)),
+          h('td', {}, stakeName(r.stake)),
+          h('td', { class: 'num' }, fmt('win_rate', r.win_rate)),
+          h('td', { class: 'num' }, fmt('mean_ante', r.mean_ante)),
+          h('td', { class: 'num' }, r.runs.toLocaleString('en-US')),
+          h('td', { class: 'mono' }, r.game_version),
+          h('td', { class: 'notes' }, current ? (r.notes ?? '') : ['replaced by a newer result', r.notes ? `; ${r.notes}` : '']),
+        ),
+      )),
+    )),
+  );
 }
 
 function renderBoard(data, view) {
