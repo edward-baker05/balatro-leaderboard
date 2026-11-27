@@ -1,5 +1,5 @@
 import { DECKS, STAKES, METRICS, PROJECT_TYPES } from './lib/catalog.js';
-import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale, projectHistory, formatMargin } from './lib/rank.js';
+import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale, projectHistory, formatMargin, projectSummary } from './lib/rank.js';
 import { parseHash, toHash, safeHref } from './lib/route.js';
 import { validate } from './lib/validate.js';
 
@@ -120,7 +120,7 @@ function renderHistory(data, project) {
   return h('section', { class: 'history' },
     h('h3', {}, 'All submitted results'),
     h('div', { class: 'board-wrap' }, h('table', { class: 'board history-table' },
-      h('colgroup', {}, ['date', 'deck', 'stake', 'metric', 'metric', 'runs', 'version', 'notes'].map((c) => h('col', { class: `col-${c}` }))),
+      h('colgroup', {}, ['date', 'deck', 'stake', 'other', 'other', 'runs', 'seeds', 'version', 'notes'].map((c) => h('col', { class: `col-${c}` }))),
       h('thead', {}, h('tr', {},
         h('th', { scope: 'col' }, 'Date'),
         h('th', { scope: 'col' }, 'Deck'),
@@ -128,6 +128,7 @@ function renderHistory(data, project) {
         h('th', { scope: 'col', class: 'num' }, 'Win rate'),
         h('th', { scope: 'col', class: 'num' }, 'Mean ante'),
         h('th', { scope: 'col', class: 'num' }, 'Runs'),
+        h('th', { scope: 'col' }, 'Seeds'),
         h('th', { scope: 'col' }, 'Version'),
         h('th', { scope: 'col' }, 'Notes'),
       )),
@@ -139,10 +140,41 @@ function renderHistory(data, project) {
           h('td', { class: 'num' }, fmt('win_rate', r.win_rate)),
           h('td', { class: 'num' }, fmt('mean_ante', r.mean_ante)),
           h('td', { class: 'num' }, r.runs.toLocaleString('en-US')),
+          h('td', { class: 'mono' }, seedText(r)),
           h('td', { class: 'mono' }, r.game_version),
           h('td', { class: 'notes' }, current ? (r.notes ?? '') : ['replaced by a newer result', r.notes ? `; ${r.notes}` : '']),
         ),
       )),
+    )),
+  );
+}
+
+function renderOverview(data, metric) {
+  const rows = projectSummary(data, metric);
+  if (!rows.length) return null;
+  return h('section', { class: 'overview' },
+    h('h2', {}, 'Projects'),
+    h('div', { class: 'board-wrap' }, h('table', { class: 'board overview-table' },
+      h('colgroup', {}, ['project', 'type', 'count', 'count', 'count', 'date'].map((c) => h('col', { class: `col-${c}` }))),
+      h('thead', {}, h('tr', {},
+        h('th', { scope: 'col' }, 'Project'),
+        h('th', { scope: 'col' }, 'Type'),
+        h('th', { scope: 'col', class: 'num', title: `Boards with a ${metricName(metric).toLowerCase()} result` }, 'Boards'),
+        h('th', { scope: 'col', class: 'num' }, '1st'),
+        h('th', { scope: 'col', class: 'num' }, 'Top 3'),
+        h('th', { scope: 'col' }, 'Last entry'),
+      )),
+      h('tbody', {}, rows.map(({ project, boards, firsts, podiums, latest }) => {
+        const type = projectType(project);
+        return h('tr', {},
+          h('td', { class: 'project', title: project.name }, h('a', { href: toHash({ metric, project: project.id }) }, project.name)),
+          h('td', { class: 'muted', title: type ? type.long : null }, type ? type.name : '–'),
+          h('td', { class: 'num' }, String(boards)),
+          h('td', { class: firsts ? 'num score' : 'num' }, String(firsts)),
+          h('td', { class: 'num' }, String(podiums)),
+          h('td', { class: 'mono' }, latest ?? '–'),
+        );
+      })),
     )),
   );
 }
@@ -211,6 +243,7 @@ function render(data) {
   $view.replaceChildren(
     renderGrid(data, view.metric, selected),
     selected ? renderBoard(data, { metric: view.metric, ...selected }) : h('p', { class: 'nothing' }, 'No results yet.'),
+    ...[renderOverview(data, view.metric)].filter(Boolean),
   );
   return view;
 }
@@ -224,7 +257,23 @@ function renderMeta(data) {
   ].filter(Boolean).flatMap((t, i) => [i ? ' / ' : '', h('span', {}, t)]));
 }
 
+function setupTemplateCopy() {
+  const button = document.getElementById('copy-template');
+  const text = document.getElementById('template').textContent;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(document.getElementById('template'));
+      button.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+  });
+}
+
 async function main() {
+  setupTemplateCopy();
   const path = dataPath();
   let data;
   try {

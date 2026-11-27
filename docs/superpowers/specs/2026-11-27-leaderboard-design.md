@@ -59,6 +59,13 @@ A public leaderboard on GitHub Pages comparing Balatro reinforcement learning pr
 
 **Validator checks**: valid JSON, known deck/stake ids, every result's project exists, no duplicate project×deck×stake, win rate in [0,1], mean ante > 0, required fields present.
 
+## Additions (2026-11-27)
+- 95% margins: Wilson interval on win rate from `runs`; normal interval on mean ante when `mean_ante_sd` is given. Rows within the margin of the row above are marked ≈.
+- Evaluation conditions: project `type` (rl / hybrid / rules) and `method`; result `seeds` (fixed / random) and `seed_count`.
+- Projects overview table under the main view: boards, 1st places, top 3, last entry; sorted by 1st places.
+- History: several results per project per board allowed on different dates; boards use the latest, project page lists all with replaced ones struck through.
+- Footer carries a copyable Discord submission template.
+
 ## Visual direction
 Must not read as a generic AI-generated site. After the build, review the finished page repeatedly and refine anything that looks like a stock AI pattern (purple/blue gradients, glassmorphism cards, emoji headers, hero sections with taglines, uniform rounded-everything, decorative icons, centered marketing copy). Aim for a dense, utilitarian data page with its own character. Iterate until nothing stands out.
 

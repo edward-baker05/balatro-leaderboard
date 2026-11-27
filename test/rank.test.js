@@ -157,3 +157,30 @@ test('projectHistory lists a project results newest first and flags superseded o
     ['2026-01-01', 'red', false],
   ]);
 });
+
+import { projectSummary } from '../lib/rank.js';
+
+test('projectSummary counts boards, firsts and podiums per project and sorts by firsts', () => {
+  const data = {
+    projects: [proj('a'), proj('b'), proj('c')],
+    results: [
+      res('a', { win_rate: 0.5 }),
+      res('b', { win_rate: 0.6 }),
+      res('c', { win_rate: 0.1 }),
+      res('a', { win_rate: 0.4, deck: 'blue', date: '2026-12-01' }),
+      res('b', { win_rate: 0.2, deck: 'plasma' }),
+      res('b', { mean_ante: 4, deck: 'ghost' }),
+    ],
+  };
+  const rows = projectSummary(data, 'win_rate');
+  assert.deepEqual(rows.map((r) => [r.project.id, r.boards, r.firsts, r.podiums, r.latest]), [
+    ['b', 2, 2, 2, '2026-11-01'],
+    ['a', 2, 1, 2, '2026-12-01'],
+    ['c', 1, 0, 1, '2026-11-01'],
+  ]);
+});
+
+test('projectSummary includes projects with no results for the metric last', () => {
+  const data = { projects: [proj('z'), proj('a')], results: [res('a', { win_rate: 0.1 })] };
+  assert.deepEqual(projectSummary(data, 'win_rate').map((r) => [r.project.id, r.boards, r.latest]), [['a', 1, '2026-11-01'], ['z', 0, null]]);
+});

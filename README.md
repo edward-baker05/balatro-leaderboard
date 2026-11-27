@@ -9,10 +9,13 @@ The site is static. It reads `data/results.json` in the browser, so publishing a
 Edit `data/results.json`. Add the project once under `projects`:
 
 ```json
-{ "id": "my-agent", "name": "My Agent", "url": "https://github.com/me/my-agent", "author": "me" }
+{ "id": "my-agent", "name": "My Agent", "url": "https://github.com/me/my-agent", "author": "me", "type": "rl", "method": "PPO" }
 ```
 
-`id` and `name` are required. `url` and `author` are optional.
+`id` and `name` are required. The rest are optional:
+
+- `type`: `rl` (learned policy only), `hybrid` (learned policy plus hand-written rules or search) or `rules` (no learning). It shows next to the name on boards.
+- `method`: free text, shown on the project page.
 
 Then add one entry per deck and stake under `results`:
 
@@ -23,7 +26,10 @@ Then add one entry per deck and stake under `results`:
   "stake": "white",
   "win_rate": 0.124,
   "mean_ante": 5.8,
+  "mean_ante_sd": 1.4,
   "runs": 1000,
+  "seeds": "fixed",
+  "seed_count": 1000,
   "game_version": "1.0.1o",
   "date": "2026-11-20",
   "notes": "optional free text"
@@ -33,8 +39,10 @@ Then add one entry per deck and stake under `results`:
 - `deck`: one of red, blue, yellow, green, black, magic, nebula, ghost, abandoned, checkered, zodiac, painted, anaglyph, plasma, erratic.
 - `stake`: one of white, red, green, black, blue, purple, orange, gold.
 - `win_rate` (from 0 to 1) and `mean_ante` (above 0) are each optional, but every entry needs at least one. An entry only appears on the tabs for the metrics it has.
-- Each project gets one entry per deck and stake. To update a result, replace the existing entry.
-- Within a board, entries are ranked by score, then by more runs, then by earlier date.
+- `mean_ante_sd` (optional) is the standard deviation of the ante reached across runs. With it, mean ante gets a margin of error. Win rate always gets one, worked out from `runs`.
+- `seeds` (optional) is `fixed` or `random`. `seed_count` (optional, fixed seeds only) is how many distinct seeds were used.
+- To record a new result for a board, add a new entry with a later `date` rather than editing the old one. Boards use each project's latest entry, and the project page lists the older ones as history. Two entries for the same project, deck and stake can't share a date.
+- Within a board, entries are ranked by score, then by more runs, then by earlier date. An entry marked ≈ is within the 95% margin of error of the one above it.
 
 Check the file before pushing:
 
