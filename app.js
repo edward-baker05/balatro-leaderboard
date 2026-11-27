@@ -1,6 +1,7 @@
 import { DECKS, STAKES, METRICS } from './lib/catalog.js';
 import { rankBoard, cellSummary, formatScore } from './lib/rank.js';
-import { parseHash, toHash } from './lib/route.js';
+import { parseHash, toHash, safeHref } from './lib/route.js';
+import { validate } from './lib/validate.js';
 
 const $view = document.getElementById('view');
 const $tabs = document.getElementById('tabs');
@@ -102,7 +103,7 @@ function renderBoard(data, view) {
           h('tr', {},
             h('td', { class: 'num rank' }, String(rank)),
             h('td', { class: 'project' },
-              project.url ? h('a', { href: project.url, rel: 'noopener' }, project.name) : project.name,
+              safeHref(project.url) ? h('a', { href: safeHref(project.url), rel: 'noopener' }, project.name) : project.name,
               project.author ? h('span', { class: 'author' }, project.author) : null),
             h('td', { class: 'num score' }, formatScore(metric, score)),
             h('td', { class: 'num muted' }, typeof result[other] === 'number' ? formatScore(other, result[other]) : '–'),
@@ -145,7 +146,8 @@ async function main() {
     const res = await fetch(path, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
-    if (!Array.isArray(data.projects) || !Array.isArray(data.results)) throw new Error('missing projects or results');
+    const errors = validate(data);
+    if (errors.length) throw new Error(errors.length > 1 ? `${errors[0]} (and ${errors.length - 1} more)` : errors[0]);
   } catch (err) {
     $view.replaceChildren(h('p', { class: 'error' }, `Could not load ${path}: ${err.message}`));
     return;

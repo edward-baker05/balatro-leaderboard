@@ -36,3 +36,14 @@ for (const [name, mutate, needle] of cases) {
     assert.ok(errors.some((e) => e.includes(needle)), `expected error mentioning "${needle}", got ${JSON.stringify(errors)}`);
   });
 }
+
+test('null entries are reported, not thrown', () => {
+  assert.doesNotThrow(() => validate({ projects: [null], results: [null] }));
+  const errors = validate({ projects: [null], results: [null] });
+  assert.ok(errors.some((e) => e.startsWith('projects[0]')));
+  assert.ok(errors.some((e) => e.startsWith('results[0]')));
+});
+
+test('null data is reported, not thrown', () => {
+  assert.ok(validate(null).length > 0);
+});

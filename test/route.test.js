@@ -29,3 +29,14 @@ test('unknown deck or stake falls back to that metric grid', () => {
 test('toHash round-trips', () => {
   for (const h of ['#mean_ante/red/gold', '#win_rate', '#mean_ante']) assert.equal(toHash(parseHash(h)), h);
 });
+
+import { safeHref } from '../lib/route.js';
+
+test('safeHref only allows http(s) urls', () => {
+  assert.equal(safeHref('https://github.com/x'), 'https://github.com/x');
+  assert.equal(safeHref('HTTP://example.com'), 'HTTP://example.com');
+  assert.equal(safeHref('javascript:alert(1)'), null);
+  assert.equal(safeHref(' javascript:alert(1)'), null);
+  assert.equal(safeHref('data:text/html,x'), null);
+  assert.equal(safeHref(undefined), null);
+});
