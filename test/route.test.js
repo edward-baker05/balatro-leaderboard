@@ -58,3 +58,8 @@ test('toHash round-trips project views', () => {
 test('malformed percent-encoding falls back to grid', () => {
   assert.deepEqual(parseHash('#win_rate/project/%E0%A4%A'), GRID);
 });
+
+test('extra hash segments fall back to the metric grid', () => {
+  assert.deepEqual(parseHash('#mean_ante/red/white/extra'), { metric: 'mean_ante', deck: null, stake: null });
+  assert.deepEqual(parseHash('#win_rate/project/a/b'), GRID);
+});

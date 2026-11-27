@@ -1,5 +1,5 @@
 import { DECKS, STAKES, METRICS } from './lib/catalog.js';
-import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells } from './lib/rank.js';
+import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale } from './lib/rank.js';
 import { parseHash, toHash, safeHref } from './lib/route.js';
 import { validate } from './lib/validate.js';
 
@@ -28,14 +28,6 @@ function dataPath() {
   return name && /^[a-z0-9-]+$/.test(name) ? `data/${name}.json` : 'data/results.json';
 }
 
-// Shade strength for a cell: 0..1 relative to the best score on the current tab.
-function scaleFor(data, metric) {
-  const scores = data.results.map((r) => r[metric]).filter((v) => typeof v === 'number');
-  const max = scores.length ? Math.max(...scores) : 1;
-  const min = metric === 'mean_ante' ? 1 : 0;
-  return (v) => (max > min ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 1);
-}
-
 function renderTabs(view) {
   $tabs.replaceChildren(
     ...METRICS.map((m) =>
@@ -50,7 +42,7 @@ function renderTabs(view) {
 // Deck x stake matrix. cellFor(deck, stake) returns null for an empty cell, or
 // { value, sub, href, title, selected, highlight } for a filled one.
 function renderMatrix(data, metric, cellFor) {
-  const shade = scaleFor(data, metric);
+  const shade = shadeScale(data, metric);
   const head = h('tr', {},
     h('th', { scope: 'col', class: 'corner' }, 'Deck \\ Stake'),
     STAKES.map((s) => h('th', { scope: 'col' }, h('span', { class: `chip stake-${s.id}`, 'aria-hidden': 'true' }), s.name)),
@@ -60,7 +52,7 @@ function renderMatrix(data, metric, cellFor) {
       h('th', { scope: 'row' }, d.name),
       STAKES.map((s) => {
         const cell = cellFor(d, s);
-        if (!cell) return h('td', { class: 'empty' }, h('span', { 'aria-label': 'no results' }, '·'));
+        if (!cell) return h('td', { class: 'empty' }, h('span', { 'aria-hidden': 'true' }, '·'), h('span', { class: 'sr-only' }, 'no results'));
         return h('td', { style: `--t:${(shade(cell.value) * 100).toFixed(0)}%`, class: cell.selected ? 'selected' : null },
           h('a', { href: cell.href, 'aria-current': cell.selected ? 'true' : null, title: cell.title },
             h('span', { class: 'score' }, formatScore(metric, cell.value)),

@@ -47,3 +47,18 @@ test('null entries are reported, not thrown', () => {
 test('null data is reported, not thrown', () => {
   assert.ok(validate(null).length > 0);
 });
+
+test('rejects impossible calendar dates', () => {
+  const d = base();
+  d.results[0].date = '2026-02-30';
+  assert.ok(validate(d).some((e) => e.includes('date')));
+});
+
+test('rejects non-string author and notes', () => {
+  const d = base();
+  d.projects[0].author = { x: 1 };
+  d.results[0].notes = 5;
+  const errors = validate(d);
+  assert.ok(errors.some((e) => e.includes('author')));
+  assert.ok(errors.some((e) => e.includes('notes')));
+});
