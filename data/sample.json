@@ -1,0 +1,391 @@
+{
+  "_note": "Fictional sample data for local preview only. Load with ?data=sample.",
+  "projects": [
+    {
+      "id": "jokerzero",
+      "name": "JokerZero",
+      "url": "https://example.com/jokerzero",
+      "author": "sample"
+    },
+    {
+      "id": "plasma-dqn",
+      "name": "plasma-dqn",
+      "url": "https://example.com/plasma-dqn",
+      "author": "sample"
+    },
+    {
+      "id": "ante-up",
+      "name": "Ante Up",
+      "url": "https://example.com/ante-up",
+      "author": "sample"
+    },
+    {
+      "id": "blind-search",
+      "name": "blind-search (MCTS)",
+      "url": "https://example.com/blind-search",
+      "author": "sample"
+    },
+    {
+      "id": "tarot-transformer",
+      "name": "Tarot Transformer",
+      "url": "https://example.com/tarot",
+      "author": "sample"
+    },
+    {
+      "id": "chip-counter",
+      "name": "chip counter baseline",
+      "author": "sample"
+    }
+  ],
+  "results": [
+    {
+      "project": "jokerzero",
+      "deck": "red",
+      "stake": "white",
+      "win_rate": 0.52,
+      "mean_ante": 8.14,
+      "runs": 500,
+      "game_version": "1.0.1o",
+      "date": "2026-08-21"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "red",
+      "stake": "red",
+      "win_rate": 0.343,
+      "mean_ante": 5.08,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-11-16"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "red",
+      "stake": "green",
+      "win_rate": 0.2225,
+      "mean_ante": 3.72,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-08-11"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "red",
+      "stake": "black",
+      "win_rate": 0.1436,
+      "mean_ante": 2.78,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-10-14"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "red",
+      "stake": "blue",
+      "win_rate": 0.1066,
+      "mean_ante": 2.25,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-10-26"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "red",
+      "stake": "gold",
+      "win_rate": 0.0307,
+      "mean_ante": 1.35,
+      "runs": 1000,
+      "game_version": "1.0.1o",
+      "date": "2026-11-26"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "blue",
+      "stake": "white",
+      "win_rate": 0.5698,
+      "mean_ante": 8.01,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-09-05"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "plasma",
+      "stake": "white",
+      "win_rate": 0.6204,
+      "mean_ante": 8.4,
+      "runs": 500,
+      "game_version": "1.0.1o",
+      "date": "2026-11-16"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "plasma",
+      "stake": "gold",
+      "win_rate": 0.036,
+      "mean_ante": 1.58,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-09-16"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "black",
+      "stake": "white",
+      "win_rate": 0.4955,
+      "mean_ante": 7.06,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-11-02"
+    },
+    {
+      "project": "jokerzero",
+      "deck": "checkered",
+      "stake": "white",
+      "win_rate": 0.5419,
+      "mean_ante": 7.68,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-11-15"
+    },
+    {
+      "project": "plasma-dqn",
+      "deck": "plasma",
+      "stake": "white",
+      "win_rate": 0.4227,
+      "mean_ante": 6.4,
+      "runs": 500,
+      "game_version": "1.0.1o",
+      "date": "2026-09-12"
+    },
+    {
+      "project": "plasma-dqn",
+      "deck": "plasma",
+      "stake": "red",
+      "win_rate": 0.2645,
+      "mean_ante": 4.42,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-08-26"
+    },
+    {
+      "project": "plasma-dqn",
+      "deck": "plasma",
+      "stake": "green",
+      "win_rate": 0.1677,
+      "mean_ante": 3.39,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-10-15"
+    },
+    {
+      "project": "plasma-dqn",
+      "deck": "red",
+      "stake": "white",
+      "win_rate": 0.3853,
+      "mean_ante": 5.91,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-09-20"
+    },
+    {
+      "project": "plasma-dqn",
+      "deck": "plasma",
+      "stake": "black",
+      "win_rate": 0.0906,
+      "runs": 500,
+      "game_version": "1.0.1o",
+      "date": "2026-09-11"
+    },
+    {
+      "project": "ante-up",
+      "deck": "red",
+      "stake": "white",
+      "win_rate": 0.4852,
+      "mean_ante": 7.08,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-11-03"
+    },
+    {
+      "project": "ante-up",
+      "deck": "red",
+      "stake": "red",
+      "win_rate": 0.2843,
+      "mean_ante": 4.31,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-11-07"
+    },
+    {
+      "project": "ante-up",
+      "deck": "blue",
+      "stake": "white",
+      "win_rate": 0.4988,
+      "mean_ante": 6.78,
+      "runs": 1000,
+      "game_version": "1.0.1o",
+      "date": "2026-10-04"
+    },
+    {
+      "project": "ante-up",
+      "deck": "black",
+      "stake": "white",
+      "win_rate": 0.4461,
+      "mean_ante": 6.51,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-11-26"
+    },
+    {
+      "project": "ante-up",
+      "deck": "ghost",
+      "stake": "white",
+      "win_rate": 0.413,
+      "mean_ante": 5.73,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-08-03"
+    },
+    {
+      "project": "ante-up",
+      "deck": "abandoned",
+      "stake": "white",
+      "win_rate": 0.4142,
+      "mean_ante": 6.58,
+      "runs": 500,
+      "game_version": "1.0.1o",
+      "date": "2026-10-14"
+    },
+    {
+      "project": "ante-up",
+      "deck": "red",
+      "stake": "black",
+      "win_rate": 0.1227,
+      "mean_ante": 2.17,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-08-11"
+    },
+    {
+      "project": "blind-search",
+      "deck": "red",
+      "stake": "white",
+      "win_rate": 0.5462,
+      "mean_ante": 7.15,
+      "runs": 1000,
+      "game_version": "1.0.1o",
+      "date": "2026-08-26"
+    },
+    {
+      "project": "blind-search",
+      "deck": "red",
+      "stake": "gold",
+      "win_rate": 0.0266,
+      "mean_ante": 1.57,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-11-06",
+      "notes": "search budget 400 rollouts per decision"
+    },
+    {
+      "project": "blind-search",
+      "deck": "erratic",
+      "stake": "white",
+      "win_rate": 0.3939,
+      "mean_ante": 5.57,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-09-07"
+    },
+    {
+      "project": "blind-search",
+      "deck": "checkered",
+      "stake": "white",
+      "win_rate": 0.505,
+      "mean_ante": 7.51,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-11-20"
+    },
+    {
+      "project": "tarot-transformer",
+      "deck": "red",
+      "stake": "white",
+      "win_rate": 0.3428,
+      "mean_ante": 5.08,
+      "runs": 200,
+      "game_version": "1.0.1o",
+      "date": "2026-08-26"
+    },
+    {
+      "project": "tarot-transformer",
+      "deck": "blue",
+      "stake": "white",
+      "win_rate": 0.3243,
+      "mean_ante": 5.43,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-08-25"
+    },
+    {
+      "project": "tarot-transformer",
+      "deck": "ghost",
+      "stake": "white",
+      "mean_ante": 4.86,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-11-12"
+    },
+    {
+      "project": "chip-counter",
+      "deck": "red",
+      "stake": "white",
+      "win_rate": 0.1224,
+      "mean_ante": 2.88,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-09-07"
+    },
+    {
+      "project": "chip-counter",
+      "deck": "red",
+      "stake": "red",
+      "win_rate": 0.0795,
+      "mean_ante": 2.36,
+      "runs": 1000,
+      "game_version": "1.0.1o",
+      "date": "2026-09-18"
+    },
+    {
+      "project": "chip-counter",
+      "deck": "blue",
+      "stake": "white",
+      "win_rate": 0.1585,
+      "mean_ante": 2.65,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-09-06"
+    },
+    {
+      "project": "chip-counter",
+      "deck": "plasma",
+      "stake": "white",
+      "win_rate": 0.1468,
+      "mean_ante": 3.34,
+      "runs": 5000,
+      "game_version": "1.0.1o",
+      "date": "2026-10-25"
+    },
+    {
+      "project": "chip-counter",
+      "deck": "erratic",
+      "stake": "white",
+      "win_rate": 0.1213,
+      "mean_ante": 1.95,
+      "runs": 2000,
+      "game_version": "1.0.1o",
+      "date": "2026-08-14"
+    }
+  ]
+}

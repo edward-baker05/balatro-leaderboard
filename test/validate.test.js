@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validate } from '../lib/validate.js';
+
+const base = () => ({
+  projects: [{ id: 'a', name: 'A', url: 'https://example.com' }],
+  results: [{ project: 'a', deck: 'red', stake: 'white', win_rate: 0.1, mean_ante: 4.2, runs: 100, game_version: '1.0.1o', date: '2026-11-01' }],
+});
+
+test('valid minimal data has no errors', () => {
+  assert.deepEqual(validate(base()), []);
+  assert.deepEqual(validate({ projects: [], results: [] }), []);
+});
+
+const cases = [
+  ['unknown deck', (d) => { d.results[0].deck = 'purple'; }, 'deck'],
+  ['unknown stake', (d) => { d.results[0].stake = 'platinum'; }, 'stake'],
+  ['unknown project ref', (d) => { d.results[0].project = 'zzz'; }, 'project'],
+  ['duplicate result cell', (d) => { d.results.push({ ...d.results[0] }); }, 'duplicate'],
+  ['duplicate project id', (d) => { d.projects.push({ id: 'a', name: 'A2' }); }, 'duplicate'],
+  ['win_rate out of range', (d) => { d.results[0].win_rate = 1.5; }, 'win_rate'],
+  ['mean_ante not positive', (d) => { d.results[0].mean_ante = 0; }, 'mean_ante'],
+  ['missing runs', (d) => { delete d.results[0].runs; }, 'runs'],
+  ['bad date format', (d) => { d.results[0].date = '2026/11/01'; }, 'date'],
+  ['missing game_version', (d) => { delete d.results[0].game_version; }, 'game_version'],
+  ['no metric', (d) => { delete d.results[0].win_rate; delete d.results[0].mean_ante; }, 'metric'],
+  ['project missing name', (d) => { delete d.projects[0].name; }, 'name'],
+  ['projects not an array', (d) => { d.projects = {}; }, 'projects'],
+];
+
+for (const [name, mutate, needle] of cases) {
+  test(`rejects ${name}`, () => {
+    const d = base();
+    mutate(d);
+    const errors = validate(d);
+    assert.ok(errors.some((e) => e.includes(needle)), `expected error mentioning "${needle}", got ${JSON.stringify(errors)}`);
+  });
+}
