@@ -68,3 +68,30 @@ test('allows several results for one board on different dates', () => {
   d.results.push({ ...d.results[0], date: '2026-11-02' });
   assert.deepEqual(validate(d), []);
 });
+
+test('accepts the optional evaluation fields', () => {
+  const d = base();
+  Object.assign(d.projects[0], { type: 'hybrid', method: 'PPO + rules' });
+  Object.assign(d.results[0], { mean_ante_sd: 1.2, seeds: 'fixed', seed_count: 100 });
+  assert.deepEqual(validate(d), []);
+  d.results[0].seeds = 'random';
+  delete d.results[0].seed_count;
+  assert.deepEqual(validate(d), []);
+});
+
+const optionalCases = [
+  ['negative mean_ante_sd', (d) => { d.results[0].mean_ante_sd = -1; }, 'mean_ante_sd'],
+  ['mean_ante_sd without mean_ante', (d) => { delete d.results[0].mean_ante; d.results[0].mean_ante_sd = 1; }, 'mean_ante_sd'],
+  ['unknown seeds value', (d) => { d.results[0].seeds = 'some'; }, 'seeds'],
+  ['seed_count without fixed seeds', (d) => { d.results[0].seed_count = 10; }, 'seed_count'],
+  ['seed_count not a positive integer', (d) => { d.results[0].seeds = 'fixed'; d.results[0].seed_count = 1.5; }, 'seed_count'],
+  ['unknown project type', (d) => { d.projects[0].type = 'llm'; }, 'type'],
+  ['non-text method', (d) => { d.projects[0].method = 3; }, 'method'],
+];
+for (const [name, mutate, needle] of optionalCases) {
+  test(`rejects ${name}`, () => {
+    const d = base();
+    mutate(d);
+    assert.ok(validate(d).some((e) => e.includes(needle)), JSON.stringify(validate(d)));
+  });
+}

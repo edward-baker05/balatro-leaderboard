@@ -1,5 +1,5 @@
-import { DECKS, STAKES, METRICS } from './lib/catalog.js';
-import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale, projectHistory } from './lib/rank.js';
+import { DECKS, STAKES, METRICS, PROJECT_TYPES } from './lib/catalog.js';
+import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells, shadeScale, projectHistory, formatMargin } from './lib/rank.js';
 import { parseHash, toHash, safeHref } from './lib/route.js';
 import { validate } from './lib/validate.js';
 
@@ -22,6 +22,8 @@ function h(tag, props = {}, ...children) {
 const deckName = (id) => DECKS.find((d) => d.id === id).name;
 const stakeName = (id) => STAKES.find((s) => s.id === id).name;
 const metricName = (id) => METRICS.find((m) => m.id === id).name;
+const projectType = (p) => PROJECT_TYPES.find((t) => t.id === p.type);
+const seedText = (r) => (r.seeds === 'fixed' ? (r.seed_count ? `fixed ×${r.seed_count.toLocaleString('en-US')}` : 'fixed') : r.seeds ?? '–');
 
 function dataPath() {
   const name = new URLSearchParams(location.search).get('data');
@@ -89,7 +91,9 @@ function renderProject(data, metric, project) {
       h('h2', {}, project.name),
       h('p', { class: 'project-meta' },
         [
-          project.author ? h('span', {}, project.author) : null,
+          projectType(project) ? h('span', {}, projectType(project).long) : null,
+          project.method ? h('span', {}, project.method) : null,
+          project.author ? h('span', {}, `by ${project.author}`) : null,
           href ? h('a', { href, rel: 'noopener' }, href.replace(/^https?:\/\//i, '')) : null,
           h('span', {}, `${cells.size} ${cells.size === 1 ? 'board' : 'boards'}, first on ${firsts}`),
         ].filter(Boolean).flatMap((el, i) => [i ? ' / ' : '', el]))),
@@ -150,31 +154,38 @@ function renderBoard(data, view) {
   const title = `${deckName(deck)} Deck, ${stakeName(stake)} Stake`;
   const body = board.length
     ? h('table', { class: 'board' },
-        h('colgroup', {}, ['rank', 'project', 'metric', 'metric', 'runs', 'version', 'date', 'notes'].map((c) => h('col', { class: `col-${c}` }))),
+        h('colgroup', {}, ['rank', 'project', 'metric', 'other', 'runs', 'seeds', 'version', 'date', 'notes'].map((c) => h('col', { class: `col-${c}` }))),
         h('thead', {}, h('tr', {},
           h('th', { scope: 'col', class: 'num' }, '#'),
           h('th', { scope: 'col' }, 'Project'),
-          h('th', { scope: 'col', class: 'num' }, metricName(metric)),
+          h('th', { scope: 'col', class: 'num', title: 'With 95% margin of error' }, metricName(metric)),
           h('th', { scope: 'col', class: 'num muted' }, metricName(other)),
           h('th', { scope: 'col', class: 'num' }, 'Runs'),
+          h('th', { scope: 'col' }, 'Seeds'),
           h('th', { scope: 'col' }, 'Version'),
           h('th', { scope: 'col' }, 'Date'),
           h('th', { scope: 'col' }, 'Notes'),
         )),
-        h('tbody', {}, board.map(({ rank, project, result, score }) =>
-          h('tr', {},
-            h('td', { class: 'num rank' }, String(rank)),
-            h('td', { class: 'project', title: project.author ? `${project.name} (${project.author})` : project.name },
+        h('tbody', {}, board.map(({ rank, project, result, score, interval, closeToAbove }) => {
+          const type = projectType(project);
+          return h('tr', {},
+            h('td', { class: 'num rank' },
+              closeToAbove ? h('span', { class: 'tie', title: 'Within the margin of error of the entry above' }, '≈') : null,
+              String(rank)),
+            h('td', { class: 'project', title: type ? `${project.name} (${type.long})` : project.name },
               h('a', { href: toHash({ metric, project: project.id }) }, project.name),
-              project.author ? h('span', { class: 'author' }, project.author) : null),
-            h('td', { class: 'num score' }, formatScore(metric, score)),
+              type ? h('span', { class: 'kind' }, type.name) : null),
+            h('td', { class: 'num score' },
+              formatScore(metric, score),
+              interval ? h('span', { class: 'margin', title: '95% margin of error' }, formatMargin(metric, interval)) : null),
             h('td', { class: 'num muted' }, typeof result[other] === 'number' ? formatScore(other, result[other]) : '–'),
             h('td', { class: 'num' }, result.runs.toLocaleString('en-US')),
+            h('td', { class: 'mono' }, seedText(result)),
             h('td', { class: 'mono' }, result.game_version),
             h('td', { class: 'mono' }, result.date),
             h('td', { class: 'notes' }, result.notes ?? ''),
-          ),
-        )),
+          );
+        })),
       )
     : h('p', { class: 'nothing' }, `No ${metricName(metric).toLowerCase()} results on this board yet.`);
   return h('section', { class: 'board-section', id: 'board', 'aria-label': title },
