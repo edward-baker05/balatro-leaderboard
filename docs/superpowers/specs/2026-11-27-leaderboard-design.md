@@ -54,6 +54,7 @@ A public leaderboard on GitHub Pages comparing Balatro reinforcement learning pr
 - Main view: deck × stake grid. Each cell shows the top score and number of entries; empty cells are dimmed.
 - The selected board shows below the grid (busiest board by default); clicking a cell selects it: rank, project (linked), score, runs, game version, date.
 - Ranking: score descending; ties broken by more runs.
+- Clicking a project name opens its own deck × stake matrix: its score and rank/entries on each board (`#win_rate/project/<id>`); its repo link lives in that view's header.
 - URL hash deep-links a view, e.g. `#win_rate/red/white`.
 
 **Validator checks**: valid JSON, known deck/stake ids, every result's project exists, no duplicate project×deck×stake, win rate in [0,1], mean ante > 0, required fields present.

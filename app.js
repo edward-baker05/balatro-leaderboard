@@ -1,5 +1,5 @@
 import { DECKS, STAKES, METRICS } from './lib/catalog.js';
-import { rankBoard, cellSummary, formatScore, defaultBoard } from './lib/rank.js';
+import { rankBoard, cellSummary, formatScore, defaultBoard, projectCells } from './lib/rank.js';
 import { parseHash, toHash, safeHref } from './lib/route.js';
 import { validate } from './lib/validate.js';
 
@@ -47,7 +47,9 @@ function renderTabs(view) {
   );
 }
 
-function renderGrid(data, metric, selected) {
+// Deck x stake matrix. cellFor(deck, stake) returns null for an empty cell, or
+// { value, sub, href, title, selected, highlight } for a filled one.
+function renderMatrix(data, metric, cellFor) {
   const shade = scaleFor(data, metric);
   const head = h('tr', {},
     h('th', { scope: 'col', class: 'corner' }, 'Deck \\ Stake'),
@@ -57,24 +59,60 @@ function renderGrid(data, metric, selected) {
     h('tr', {},
       h('th', { scope: 'row' }, d.name),
       STAKES.map((s) => {
-        const { count, top } = cellSummary(data, metric, d.id, s.id);
-        if (!count) return h('td', { class: 'empty' }, h('span', { 'aria-label': 'no results' }, '·'));
-        const leader = rankBoard(data, metric, d.id, s.id)[0].project.name;
-        const isSelected = selected && selected.deck === d.id && selected.stake === s.id;
-        return h('td', { style: `--t:${(shade(top) * 100).toFixed(0)}%`, class: isSelected ? 'selected' : null },
-          h('a', {
-            href: toHash({ metric, deck: d.id, stake: s.id }),
-            'aria-current': isSelected ? 'true' : null,
-            title: `${d.name} Deck, ${s.name} Stake: ${leader} leads with ${formatScore(metric, top)} (${count} ${count === 1 ? 'entry' : 'entries'})`,
-          },
-          h('span', { class: 'score' }, formatScore(metric, top)),
-          h('span', { class: 'count' }, String(count))),
+        const cell = cellFor(d, s);
+        if (!cell) return h('td', { class: 'empty' }, h('span', { 'aria-label': 'no results' }, '·'));
+        return h('td', { style: `--t:${(shade(cell.value) * 100).toFixed(0)}%`, class: cell.selected ? 'selected' : null },
+          h('a', { href: cell.href, 'aria-current': cell.selected ? 'true' : null, title: cell.title },
+            h('span', { class: 'score' }, formatScore(metric, cell.value)),
+            h('span', { class: cell.highlight ? 'count lead' : 'count' }, cell.sub)),
         );
       }),
     ),
   );
+  return h('div', { class: 'grid-wrap' }, h('table', { class: 'grid' }, h('thead', {}, head), h('tbody', {}, rows)));
+}
+
+function renderGrid(data, metric, selected) {
+  return renderMatrix(data, metric, (d, s) => {
+    const { count, top } = cellSummary(data, metric, d.id, s.id);
+    if (!count) return null;
+    const leader = rankBoard(data, metric, d.id, s.id)[0].project.name;
+    return {
+      value: top,
+      sub: String(count),
+      href: toHash({ metric, deck: d.id, stake: s.id }),
+      selected: selected && selected.deck === d.id && selected.stake === s.id,
+      title: `${d.name} Deck, ${s.name} Stake: ${leader} leads with ${formatScore(metric, top)} (${count} ${count === 1 ? 'entry' : 'entries'})`,
+    };
+  });
+}
+
+function renderProject(data, metric, project) {
+  const cells = projectCells(data, metric, project.id);
+  const href = safeHref(project.url);
+  const firsts = [...cells.values()].filter((c) => c.rank === 1).length;
   return [
-    h('div', { class: 'grid-wrap' }, h('table', { class: 'grid' }, h('thead', {}, head), h('tbody', {}, rows))),
+    h('section', { class: 'project-head' },
+      h('p', { class: 'crumbs' }, h('a', { href: toHash({ metric }) }, '← All projects')),
+      h('h2', {}, project.name),
+      h('p', { class: 'project-meta' },
+        [
+          project.author ? h('span', {}, project.author) : null,
+          href ? h('a', { href, rel: 'noopener' }, href.replace(/^https?:\/\//i, '')) : null,
+          h('span', {}, `${cells.size} ${cells.size === 1 ? 'board' : 'boards'}, first on ${firsts}`),
+        ].filter(Boolean).flatMap((el, i) => [i ? ' / ' : '', el]))),
+    renderMatrix(data, metric, (d, s) => {
+      const c = cells.get(`${d.id}/${s.id}`);
+      if (!c) return null;
+      return {
+        value: c.score,
+        sub: `${c.rank}/${c.of}`,
+        highlight: c.rank === 1,
+        href: toHash({ metric, deck: d.id, stake: s.id }),
+        title: `${d.name} Deck, ${s.name} Stake: ${formatScore(metric, c.score)}, rank ${c.rank} of ${c.of}`,
+      };
+    }),
+    cells.size ? null : h('p', { class: 'nothing' }, `No ${metricName(metric).toLowerCase()} results for this project.`),
   ];
 }
 
@@ -100,7 +138,7 @@ function renderBoard(data, view) {
           h('tr', {},
             h('td', { class: 'num rank' }, String(rank)),
             h('td', { class: 'project', title: project.author ? `${project.name} (${project.author})` : project.name },
-              safeHref(project.url) ? h('a', { href: safeHref(project.url), rel: 'noopener' }, project.name) : project.name,
+              h('a', { href: toHash({ metric, project: project.id }) }, project.name),
               project.author ? h('span', { class: 'author' }, project.author) : null),
             h('td', { class: 'num score' }, formatScore(metric, score)),
             h('td', { class: 'num muted' }, typeof result[other] === 'number' ? formatScore(other, result[other]) : '–'),
@@ -119,14 +157,21 @@ function renderBoard(data, view) {
 }
 
 function render(data) {
-  const view = parseHash(location.hash);
+  let view = parseHash(location.hash);
+  const project = view.project && data.projects.find((p) => p.id === view.project);
+  if (view.project && !project) view = { metric: view.metric, deck: null, stake: null };
   renderTabs(view);
+  if (project) {
+    document.title = `${project.name} | Balatro RL leaderboard`;
+    $view.replaceChildren(...renderProject(data, view.metric, project).filter(Boolean));
+    return view;
+  }
   const selected = view.deck ? view : defaultBoard(data, view.metric);
   document.title = view.deck
     ? `${deckName(view.deck)} Deck, ${stakeName(view.stake)} Stake | Balatro RL leaderboard`
     : 'Balatro RL leaderboard';
   $view.replaceChildren(
-    ...renderGrid(data, view.metric, selected),
+    renderGrid(data, view.metric, selected),
     selected ? renderBoard(data, { metric: view.metric, ...selected }) : h('p', { class: 'nothing' }, 'No results yet.'),
   );
   return view;
@@ -159,6 +204,7 @@ async function main() {
   addEventListener('hashchange', () => {
     const view = render(data);
     if (view.deck) document.getElementById('board')?.scrollIntoView({ block: 'nearest' });
+    else if (view.project) scrollTo(0, 0);
   });
 }
 

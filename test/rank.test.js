@@ -96,3 +96,22 @@ test('defaultBoard breaks ties by deck then stake order', () => {
 test('defaultBoard is null with no results for the metric', () => {
   assert.equal(defaultBoard({ projects: [], results: [] }, 'win_rate'), null);
 });
+
+import { projectCells } from '../lib/rank.js';
+
+test('projectCells gives score and rank for each cell the project has', () => {
+  const data = {
+    projects: [proj('a'), proj('b')],
+    results: [
+      res('a', { win_rate: 0.1 }),
+      res('b', { win_rate: 0.3 }),
+      res('a', { win_rate: 0.2, deck: 'blue', stake: 'gold' }),
+      res('a', { mean_ante: 4, deck: 'plasma', stake: 'red' }),
+    ],
+  };
+  const cells = projectCells(data, 'win_rate', 'a');
+  assert.deepEqual(cells.get('red/white'), { score: 0.1, rank: 2, of: 2 });
+  assert.deepEqual(cells.get('blue/gold'), { score: 0.2, rank: 1, of: 1 });
+  assert.equal(cells.has('plasma/red'), false);
+  assert.equal(cells.size, 2);
+});

@@ -40,3 +40,21 @@ test('safeHref only allows http(s) urls', () => {
   assert.equal(safeHref('data:text/html,x'), null);
   assert.equal(safeHref(undefined), null);
 });
+
+test('project hash parses to a project view', () => {
+  assert.deepEqual(parseHash('#mean_ante/project/jokerzero'), { metric: 'mean_ante', deck: null, stake: null, project: 'jokerzero' });
+  assert.deepEqual(parseHash('#win_rate/project/a%20b'), { metric: 'win_rate', deck: null, stake: null, project: 'a b' });
+});
+
+test('project hash with no id falls back to grid', () => {
+  assert.deepEqual(parseHash('#win_rate/project/'), GRID);
+});
+
+test('toHash round-trips project views', () => {
+  assert.equal(toHash({ metric: 'win_rate', project: 'a b' }), '#win_rate/project/a%20b');
+  assert.equal(toHash(parseHash('#mean_ante/project/jokerzero')), '#mean_ante/project/jokerzero');
+});
+
+test('malformed percent-encoding falls back to grid', () => {
+  assert.deepEqual(parseHash('#win_rate/project/%E0%A4%A'), GRID);
+});
