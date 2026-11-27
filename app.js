@@ -72,10 +72,11 @@ function renderGrid(data, metric) {
   );
   const filled = DECKS.flatMap((d) => STAKES.map((s) => cellSummary(data, metric, d.id, s.id).count)).filter(Boolean).length;
   $view.replaceChildren(
-    h('p', { class: 'lede' },
-      `Best ${metricName(metric).toLowerCase()} on each deck and stake. `,
-      `The small number is how many projects have a result there. ${filled} of ${DECKS.length * STAKES.length} boards have entries.`),
     h('div', { class: 'grid-wrap' }, h('table', { class: 'grid' }, h('thead', {}, head), h('tbody', {}, rows))),
+    h('p', { class: 'key' },
+      `Each cell: best ${metricName(metric).toLowerCase()}, then number of entries. Shading runs from none`,
+      h('span', { class: 'swatch', 'aria-hidden': 'true' }),
+      `to the best score on this tab. ${filled} of ${DECKS.length * STAKES.length} boards have results.`),
   );
 }
 
@@ -130,11 +131,11 @@ function render(data) {
 
 function renderMeta(data) {
   const latest = data.results.map((r) => r.date).sort().at(-1);
-  $meta.textContent = [
+  $meta.replaceChildren(...[
     `${data.projects.length} ${data.projects.length === 1 ? 'project' : 'projects'}`,
     `${data.results.length} ${data.results.length === 1 ? 'result' : 'results'}`,
     latest ? `last entry ${latest}` : null,
-  ].filter(Boolean).join(' / ');
+  ].filter(Boolean).flatMap((t, i) => [i ? ' / ' : '', h('span', {}, t)]));
 }
 
 async function main() {
@@ -149,6 +150,8 @@ async function main() {
     $view.replaceChildren(h('p', { class: 'error' }, `Could not load ${path}: ${err.message}`));
     return;
   }
+  document.querySelector('.colophon a').setAttribute('href', path);
+  document.querySelector('.colophon a').textContent = path;
   renderMeta(data);
   render(data);
   addEventListener('hashchange', () => { render(data); scrollTo(0, 0); });

@@ -51,23 +51,27 @@ h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -.01em; }
 h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 
 .meta { margin: 0; font: .8rem var(--mono); color: var(--muted); }
+.meta span { white-space: nowrap; }
 
 .tabs { display: flex; gap: 1.5rem; margin: .9rem 0 1.25rem; font-size: 1rem; }
 .tabs a { text-decoration: none; color: var(--muted); padding-bottom: .15rem; border-bottom: 2px solid transparent; }
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 
-.lede { margin: 0 0 1rem; max-width: 46rem; color: var(--muted); }
+.key { margin: .6rem 0 0; font-size: .88rem; color: var(--muted); }
+.key .swatch { display: inline-block; width: 4.5rem; height: .6rem; margin: 0 .4rem; vertical-align: 0;
+  background: linear-gradient(to right, var(--paper), color-mix(in oklab, var(--felt) 50%, var(--paper)));
+  border: 1px solid var(--rule); }
 
 /* deck x stake grid */
-.grid-wrap { overflow-x: auto; border-top: 1px solid var(--rule); }
+.grid-wrap { overflow-x: auto; }
 
 .grid { border-collapse: collapse; width: 100%; min-width: 44rem; font-variant-numeric: tabular-nums; }
 .grid th, .grid td { border-bottom: 1px solid var(--rule); }
 .grid thead th {
-  font: 500 .75rem var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-weight: 400;
+  font-size: .9rem;
+  font-style: italic;
   color: var(--muted);
   text-align: right;
   padding: .55rem .5rem .45rem;
@@ -129,9 +133,10 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 .board-wrap { overflow-x: auto; }
 .board { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .board th {
-  font: 500 .72rem var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-family: var(--serif);
+  font-size: .9rem;
+  font-weight: 400;
+  font-style: italic;
   color: var(--muted);
   text-align: left;
   border-bottom: 2px solid var(--rule-strong);
@@ -139,7 +144,8 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
   white-space: nowrap;
 }
 .board td { border-bottom: 1px solid var(--rule); padding: .55rem .6rem; vertical-align: baseline; }
-.board .num { text-align: right; font-family: var(--mono); font-size: .88rem; white-space: nowrap; }
+.board .num { text-align: right; white-space: nowrap; }
+.board td.num { font-family: var(--mono); font-size: .88rem; }
 .board .mono { font-family: var(--mono); font-size: .82rem; white-space: nowrap; color: var(--muted); }
 .board .rank { color: var(--muted); width: 2.5rem; }
 .board tbody tr:first-child .rank { color: var(--accent); font-weight: 700; }
@@ -158,4 +164,5 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 @media (max-width: 40rem) {
   body { padding: 1.25rem .9rem 2rem; }
   h1 { font-size: 1.3rem; }
+  .board .author { display: none; }
 }
