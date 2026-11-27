@@ -73,13 +73,8 @@ function renderGrid(data, metric, selected) {
       }),
     ),
   );
-  const filled = DECKS.flatMap((d) => STAKES.map((s) => cellSummary(data, metric, d.id, s.id).count)).filter(Boolean).length;
   return [
     h('div', { class: 'grid-wrap' }, h('table', { class: 'grid' }, h('thead', {}, head), h('tbody', {}, rows))),
-    h('p', { class: 'key' },
-      `Each cell: best ${metricName(metric).toLowerCase()}, then number of entries. Shading runs from none`,
-      h('span', { class: 'swatch', 'aria-hidden': 'true' }),
-      `to the best score on this tab. ${filled} of ${DECKS.length * STAKES.length} boards have results. Pick a cell to see its ranking.`),
   ];
 }
 
@@ -158,8 +153,6 @@ async function main() {
     $view.replaceChildren(h('p', { class: 'error' }, `Could not load ${path}: ${err.message}`));
     return;
   }
-  document.querySelector('.colophon a').setAttribute('href', path);
-  document.querySelector('.colophon a').textContent = path;
   renderMeta(data);
   render(data);
   addEventListener('hashchange', () => {

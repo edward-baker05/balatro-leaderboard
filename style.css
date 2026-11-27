@@ -58,10 +58,6 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 .tabs a:hover { color: var(--ink); }
 .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 
-.key { margin: .6rem 0 0; font-size: .88rem; color: var(--muted); }
-.key .swatch { display: inline-block; width: 4.5rem; height: .6rem; margin: 0 .4rem; vertical-align: 0;
-  background: linear-gradient(to right, var(--paper), color-mix(in oklab, var(--felt) 50%, var(--paper)));
-  border: 1px solid var(--rule); }
 
 /* deck x stake grid */
 .grid-wrap { overflow-x: auto; }
