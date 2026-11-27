@@ -1,5 +1,5 @@
 import { DECKS, STAKES, METRICS } from './lib/catalog.js';
-import { rankBoard, cellSummary, formatScore } from './lib/rank.js';
+import { rankBoard, cellSummary, formatScore, defaultBoard } from './lib/rank.js';
 import { parseHash, toHash, safeHref } from './lib/route.js';
 import { validate } from './lib/validate.js';
 
@@ -47,7 +47,7 @@ function renderTabs(view) {
   );
 }
 
-function renderGrid(data, metric) {
+function renderGrid(data, metric, selected) {
   const shade = scaleFor(data, metric);
   const head = h('tr', {},
     h('th', { scope: 'col', class: 'corner' }, 'Deck \\ Stake'),
@@ -60,9 +60,11 @@ function renderGrid(data, metric) {
         const { count, top } = cellSummary(data, metric, d.id, s.id);
         if (!count) return h('td', { class: 'empty' }, h('span', { 'aria-label': 'no results' }, '·'));
         const leader = rankBoard(data, metric, d.id, s.id)[0].project.name;
-        return h('td', { style: `--t:${(shade(top) * 100).toFixed(0)}%` },
+        const isSelected = selected && selected.deck === d.id && selected.stake === s.id;
+        return h('td', { style: `--t:${(shade(top) * 100).toFixed(0)}%`, class: isSelected ? 'selected' : null },
           h('a', {
             href: toHash({ metric, deck: d.id, stake: s.id }),
+            'aria-current': isSelected ? 'true' : null,
             title: `${d.name} Deck, ${s.name} Stake: ${leader} leads with ${formatScore(metric, top)} (${count} ${count === 1 ? 'entry' : 'entries'})`,
           },
           h('span', { class: 'score' }, formatScore(metric, top)),
@@ -72,13 +74,13 @@ function renderGrid(data, metric) {
     ),
   );
   const filled = DECKS.flatMap((d) => STAKES.map((s) => cellSummary(data, metric, d.id, s.id).count)).filter(Boolean).length;
-  $view.replaceChildren(
+  return [
     h('div', { class: 'grid-wrap' }, h('table', { class: 'grid' }, h('thead', {}, head), h('tbody', {}, rows))),
     h('p', { class: 'key' },
       `Each cell: best ${metricName(metric).toLowerCase()}, then number of entries. Shading runs from none`,
       h('span', { class: 'swatch', 'aria-hidden': 'true' }),
-      `to the best score on this tab. ${filled} of ${DECKS.length * STAKES.length} boards have results.`),
-  );
+      `to the best score on this tab. ${filled} of ${DECKS.length * STAKES.length} boards have results. Pick a cell to see its ranking.`),
+  ];
 }
 
 function renderBoard(data, view) {
@@ -86,7 +88,6 @@ function renderBoard(data, view) {
   const other = METRICS.find((m) => m.id !== metric).id;
   const board = rankBoard(data, metric, deck, stake);
   const title = `${deckName(deck)} Deck, ${stakeName(stake)} Stake`;
-  document.title = `${title} | Balatro RL leaderboard`;
   const body = board.length
     ? h('table', { class: 'board' },
         h('thead', {}, h('tr', {},
@@ -115,8 +116,7 @@ function renderBoard(data, view) {
         )),
       )
     : h('p', { class: 'nothing' }, `No ${metricName(metric).toLowerCase()} results on this board yet.`);
-  $view.replaceChildren(
-    h('p', { class: 'crumbs' }, h('a', { href: toHash({ metric }) }, `← All boards`)),
+  return h('section', { class: 'board-section', id: 'board', 'aria-label': title },
     h('h2', {}, title),
     h('div', { class: 'board-wrap' }, body),
   );
@@ -125,9 +125,15 @@ function renderBoard(data, view) {
 function render(data) {
   const view = parseHash(location.hash);
   renderTabs(view);
-  document.title = 'Balatro RL leaderboard';
-  if (view.deck) renderBoard(data, view);
-  else renderGrid(data, view.metric);
+  const selected = view.deck ? view : defaultBoard(data, view.metric);
+  document.title = view.deck
+    ? `${deckName(view.deck)} Deck, ${stakeName(view.stake)} Stake | Balatro RL leaderboard`
+    : 'Balatro RL leaderboard';
+  $view.replaceChildren(
+    ...renderGrid(data, view.metric, selected),
+    selected ? renderBoard(data, { metric: view.metric, ...selected }) : h('p', { class: 'nothing' }, 'No results yet.'),
+  );
+  return view;
 }
 
 function renderMeta(data) {
@@ -156,7 +162,10 @@ async function main() {
   document.querySelector('.colophon a').textContent = path;
   renderMeta(data);
   render(data);
-  addEventListener('hashchange', () => { render(data); scrollTo(0, 0); });
+  addEventListener('hashchange', () => {
+    const view = render(data);
+    if (view.deck) document.getElementById('board')?.scrollIntoView({ block: 'nearest' });
+  });
 }
 
 main();

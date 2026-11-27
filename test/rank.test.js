@@ -67,3 +67,32 @@ test('formatScore formats each metric', () => {
   assert.equal(formatScore('win_rate', 1), '100.0%');
   assert.equal(formatScore('mean_ante', 5.8), '5.80');
 });
+
+import { defaultBoard } from '../lib/rank.js';
+
+test('defaultBoard picks the board with the most entries for the metric', () => {
+  const data = {
+    projects: [proj('a'), proj('b')],
+    results: [
+      res('a', { win_rate: 0.1, deck: 'blue', stake: 'red' }),
+      res('b', { win_rate: 0.2, deck: 'blue', stake: 'red' }),
+      res('a', { win_rate: 0.3, deck: 'red', stake: 'white' }),
+      res('a', { mean_ante: 3, deck: 'red', stake: 'gold' }),
+      res('b', { mean_ante: 4, deck: 'red', stake: 'gold' }),
+    ],
+  };
+  assert.deepEqual(defaultBoard(data, 'win_rate'), { deck: 'blue', stake: 'red' });
+  assert.deepEqual(defaultBoard(data, 'mean_ante'), { deck: 'red', stake: 'gold' });
+});
+
+test('defaultBoard breaks ties by deck then stake order', () => {
+  const data = {
+    projects: [proj('a')],
+    results: [res('a', { win_rate: 0.1, deck: 'blue', stake: 'white' }), res('a', { win_rate: 0.1, deck: 'red', stake: 'gold' })],
+  };
+  assert.deepEqual(defaultBoard(data, 'win_rate'), { deck: 'red', stake: 'gold' });
+});
+
+test('defaultBoard is null with no results for the metric', () => {
+  assert.equal(defaultBoard({ projects: [], results: [] }, 'win_rate'), null);
+});

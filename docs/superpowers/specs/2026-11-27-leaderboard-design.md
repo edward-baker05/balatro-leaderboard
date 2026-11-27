@@ -52,7 +52,7 @@ A public leaderboard on GitHub Pages comparing Balatro reinforcement learning pr
 **UI**
 - Header with tabs: Win rate | Mean ante.
 - Main view: deck × stake grid. Each cell shows the top score and number of entries; empty cells are dimmed.
-- Clicking a cell opens that board: rank, project (linked), score, runs, game version, date.
+- The selected board shows below the grid (busiest board by default); clicking a cell selects it: rank, project (linked), score, runs, game version, date.
 - Ranking: score descending; ties broken by more runs.
 - URL hash deep-links a view, e.g. `#win_rate/red/white`.
 

@@ -126,9 +126,9 @@ h2 { margin: .2rem 0 1rem; font-size: 1.3rem; font-weight: 600; }
 .stake-orange { background: #e2862f; }
 .stake-gold { background: #d6ad3b; }
 
-/* single board */
-.crumbs { margin: 0 0 .5rem; font-size: .9rem; }
-.crumbs a { color: var(--muted); }
+/* selected board, below the grid */
+.grid td.selected a { outline: 2px solid var(--accent); outline-offset: -2px; }
+.board-section { margin-top: 2rem; scroll-margin-top: 1rem; }
 
 .board-wrap { overflow-x: auto; }
 .board { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
