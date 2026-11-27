@@ -25,7 +25,7 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--paper); color: var(--ink); }
+html { background: var(--paper); color: var(--ink); scrollbar-gutter: stable; }
 
 body {
   margin: 0 auto;
