@@ -1,4 +1,22 @@
 {
-  "projects": [],
-  "results": []
+  "projects": [
+    { "id": "dukky", "name": "Dukky" }
+  ],
+  "results": [
+    {"project": "dukky", "deck": "abandoned", "stake": "gold", "win_rate": 0.463, "mean_ante": 6.5, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "anaglyph", "stake": "gold", "win_rate": 0.361, "mean_ante": 6.04, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "black", "stake": "gold", "win_rate": 0.169, "mean_ante": 4.3, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "blue", "stake": "gold", "win_rate": 0.645, "mean_ante": 7.44, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "checkered", "stake": "gold", "win_rate": 0.5, "mean_ante": 6.92, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "erratic", "stake": "gold", "win_rate": 0.434, "mean_ante": 6.35, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "ghost", "stake": "gold", "win_rate": 0.594, "mean_ante": 7.19, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "green", "stake": "gold", "win_rate": 0.545, "mean_ante": 7.19, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "magic", "stake": "gold", "win_rate": 0.561, "mean_ante": 6.92, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "nebula", "stake": "gold", "win_rate": 0.342, "mean_ante": 5.81, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "painted", "stake": "gold", "win_rate": 0.461, "mean_ante": 6.74, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "plasma", "stake": "gold", "win_rate": 0.39, "mean_ante": 6.67, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "red", "stake": "gold", "win_rate": 0.513, "mean_ante": 6.78, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "yellow", "stake": "gold", "win_rate": 0.697, "mean_ante": 7.69, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"},
+    {"project": "dukky", "deck": "zodiac", "stake": "gold", "win_rate": 0.547, "mean_ante": 6.62, "runs": 1000, "game_version": "1.0.1o", "date": "2026-12-05"}
+  ]
 }
